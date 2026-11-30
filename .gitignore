@@ -1,0 +1,11 @@
+*.qcow2
+*.img
+*.iso
+*.xz
+*.asc
+result
+result-*
+__pycache__/
+*.pyc
+.env
+secrets/
