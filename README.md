@@ -17,6 +17,10 @@ Whonix-Workstation (2GB, 1 vCPU)
 
 これは実機向けの導入用構成です。Cloud上ではKVM実起動・Tor接続・漏れ試験を行えていません。ホスト管理者や同じwhonixユーザーのプロセスはVMと内部通信に干渉でき、ホスト侵害から保護する構成ではありません。
 
+## Kali Linuxを追加する
+
+専用Kali VM（4GiB・2vCPU）を追加できます。公式QEMUイメージを署名付きチェックサムで確認して取り込み、`kali-control` で操作します。標準はNICなし、`--tor` を指定するとWhonix Gateway経由に切り替えます。KaliのTorモードとWhonix Workstationは同時起動を拒否します。導入・標準ツール群・ゲスト設定・ネットワーク機能の制約は [Kali手順](docs/kali.md) を参照してください。
+
 ## 1. NixOSを導入する
 
 UEFI起動、VT-x/AMD-V対応CPU、16GB RAM、十分なSSD空き容量を用意します。CPUベンダーは固定しません。BIOS/UEFIで仮想化を有効化してください。ISOはNixOS公式から取得します。
@@ -147,6 +151,6 @@ nix flake check
 
 flake checkは仮のディスクを使うCI用ホストでNixOSの評価を行い、XML検査のテストを実行します。OS全体のビルドやKVM起動試験ではありません。実機構成のビルドは生成済みハードウェア設定を配置して `nix build .#nixosConfigurations.compartment.config.system.build.toplevel` で確認します。
 
-公式XMLのテストfixtureは [Kicksecure/libvirt-dist](https://github.com/Kicksecure/libvirt-dist/tree/b5754e099d668447abd743d419b94ff921b35027) の同コミットから取得しました。実際のインポートには署名検証したリリース同梱XMLを使います。fixtureの改変テストはNIC追加、LAN待受、共有機能、QEMU拡張などの拒否を確認します。
+公式XMLのテストfixtureは [Kicksecure/libvirt-dist](https://github.com/Kicksecure/libvirt-dist/tree/b5754e099d668447abd743d419b94ff921b35027) の同コミットから取得しました。実際のインポートには署名検証したリリース同梱XMLを使います。fixtureの改変テストはNIC追加、LAN待受、共有機能、QEMU拡張などの拒否を確認します。Kali追加分では、接続モード切替・Workstationとの相互排他・既存ディスクへの上書き拒否も確認します。
 
 ライセンス: GPL-3.0-or-later（COPYING参照）。fixturesは上流由来で、上流の著作権・ライセンス条件を維持します。

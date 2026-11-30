@@ -1,5 +1,5 @@
 {
-  description = "NixOS host for a Whonix Gateway/Workstation KVM pair";
+  description = "NixOS host for a Whonix Gateway/Workstation and isolated Kali KVM guests";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
   outputs = { self, nixpkgs }:
     let

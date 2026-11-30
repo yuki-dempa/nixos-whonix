@@ -11,6 +11,13 @@ let
       exec python3 ${../scripts}/control.py "$@"
     '';
   };
+  kaliControl = pkgs.writeShellApplication {
+    name = "kali-control";
+    runtimeInputs = [ pkgs.libvirt pkgs.qemu_kvm pkgs.python3 pkgs.systemd pkgs.coreutils ];
+    text = ''
+      exec python3 ${../scripts}/kali.py "$@"
+    '';
+  };
 in {
   options.compartment.whonix.enable = lib.mkEnableOption "Whonix KVM host tools";
   config = lib.mkIf cfg.enable {
@@ -21,7 +28,7 @@ in {
     virtualisation.libvirtd.enable = false;
     programs.virt-manager.enable = true;
     environment.systemPackages = with pkgs; [
-      libvirt qemu_kvm passt virt-viewer gnupg xz curl git python3 control
+      libvirt qemu_kvm passt virt-viewer gnupg xz curl git python3 _7zz control kaliControl
     ];
     # KVM selects Intel/AMD support from the hardware generated configuration.
     boot.kernelModules = [ "kvm" ];

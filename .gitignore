@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 .env
 secrets/
+*.7z
+*.gpg

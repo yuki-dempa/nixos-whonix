@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Import trusted official Whonix images and guard the session VM topology."""
 import argparse
+from contextlib import contextmanager
+import fcntl
 import getpass
 import json
 import os
@@ -84,6 +86,23 @@ def validate(root, name):
     if disks[0].find('backingStore/source') is not None:
         raise ValueError('Backing disk sources forbidden')
     return disks[0]
+
+
+@contextmanager
+def session_lock():
+    """Serialize profile changes by both management commands in this user session."""
+    state = Path.home() / '.local/state/whonix'
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (state / 'control.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def require_workstation_slot(active):
+    if 'Kali-Linux' in active:
+        root = parse_xml(virsh('dumpxml', 'Kali-Linux', capture=True))
+        if root.findall('devices/interface'):
+            raise ValueError('Shut down Kali Tor mode before starting Whonix-Workstation')
 
 
 def initialize():
@@ -173,6 +192,11 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     initialize()
+    with session_lock():
+        dispatch(args)
+
+
+def dispatch(args):
     if args.action == 'import':
         import_pair(args.directory)
     elif args.action == 'audit':
@@ -181,6 +205,7 @@ def main():
     elif args.action == 'start':
         audit()
         active = virsh('list', '--name', capture=True).splitlines()
+        require_workstation_slot(active)
         if NAMES[0] not in active:
             virsh('start', NAMES[0])
         # Gate against NIC changes on an already running Gateway too.
